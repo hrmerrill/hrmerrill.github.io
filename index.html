@@ -28,7 +28,7 @@
           I specialize in data-driven decision support and risk mitigation with evidence-based tools and software. I
           have extensive experience managing the full research cycle, from
           experimental design to the delivery of peer-reviewed findings and AI-based
-          decision-support tools. My work spans global health, environmental sustainability,
+          decision-support tools. My work spans global health, environmental sustainability, quantitative epidemiology,
           and precision agriculture.
         </p>
         <div class="hero-links">
@@ -58,6 +58,7 @@
         <a href="#skills" class="nav-link">Skills</a>
         <a href="#service" class="nav-link">Service</a>
         <a href="#projects" class="nav-link">Projects</a>
+        <a href="#publications" class="nav-link">Publications</a>
         <a href="#education" class="nav-link">Education</a>
       </div>
       <div class="role-switcher-container">
@@ -238,13 +239,12 @@
                   <li data-roles="ds lead">Led an initiative applying causal inference frameworks on large
                     observational data to isolate the treatment effect of management practices on yield, controlling
                     for high-dimensional environmental confounders.</li>
-                  <li data-roles="ds">Developed and deployed a deep learning Gaussian process model for jointly
-                    forecasting multiple crop diseases.</li>
-                  <li data-roles="ds lead">Improved data collection efficiency by developing a value-of-information
-                    (VoI) framework, quantifying the value of reducing uncertainty relative to data collection costs.
-                    Hired and managed two contractors to execute on it.</li>
-                  <li data-roles="lead">Identified and addressed risks of collecting redundant data across programs.
-                  </li>
+                  <li data-roles="ds">Developed and deployed a deep learning Gaussian process model, grounded in plant
+                    disease epidemiology, to jointly forecast multiple crop diseases.</li>
+                  <li data-roles="ds lead">Optimized sampling design across sites with a value-of-information (VoI)
+                    framework,
+                    quantifying the value of reducing uncertainty against data collection costs. Hired and managed two
+                    contractors to execute it.</li>
                   <li data-roles="ds mle">Processed large-scale agricultural datasets for model training using Apache
                     Spark
                     for distributed computation.</li>
@@ -354,6 +354,10 @@
             <span class="skill-tag">Deep learning</span>
             <span class="skill-tag">Predictive modeling</span>
             <span class="skill-tag">Bayesian inference</span>
+            <span class="skill-tag">SEIR &amp; stochastic epidemic models</span>
+            <span class="skill-tag">Spatial statistics</span>
+            <span class="skill-tag">Parameter estimation &amp; calibration</span>
+            <span class="skill-tag">Value of information / cost-effectiveness</span>
             <span class="skill-tag">Generative modeling</span>
             <span class="skill-tag">Causal inference</span>
             <span class="skill-tag">Computer vision</span>
@@ -397,6 +401,8 @@
             <span class="skill-tag">PyTorch</span>
             <span class="skill-tag">TensorFlow</span>
             <span class="skill-tag">PyMC</span>
+            <span class="skill-tag">Stan</span>
+            <span class="skill-tag">JAGS</span>
             <span class="skill-tag">Scikit-Learn</span>
             <span class="skill-tag">EconML</span>
             <span class="skill-tag">R</span>
@@ -437,6 +443,19 @@
       <div class="cards-grid">
 
         <div class="info-card">
+          <div class="info-card-icon"><i class="fa fa-medkit"></i></div>
+          <div class="info-card-body">
+            <div class="info-card-title">MAGNET</div>
+            <div class="info-card-meta">Nov 2026 – Present · Member</div>
+            <p class="info-card-desc">Advancing flexible distributional regression in infectious disease and
+              public health modeling as a member of the
+              <a href="https://magnet-cost.eu/" target="_blank" rel="noopener noreferrer">MAGNET European research
+                network</a>.
+            </p>
+          </div>
+        </div>
+
+        <div class="info-card">
           <div class="info-card-icon"><i class="fa fa-heart"></i></div>
           <div class="info-card-body">
             <div class="info-card-title">Taimaka</div>
@@ -450,7 +469,7 @@
           <div class="info-card-icon"><i class="fa fa-university"></i></div>
           <div class="info-card-body">
             <div class="info-card-title">UF ABE Advisory Board</div>
-            <div class="info-card-meta">Dec 2022 – Present · Advisor</div>
+            <div class="info-card-meta">Dec 2022 – 2025 · Advisor</div>
             <p class="info-card-desc">Advising the University of Florida's Agricultural &amp; Biological Engineering
               department on mission strategy and curricula to ensure successful graduate placement.</p>
           </div>
@@ -466,13 +485,24 @@
       </div>
       <div class="cards-grid">
 
-        <a href="https://givingfol.io/" target="_blank" rel="noopener noreferrer" class="info-card info-card-link-card">
+        <!-- <a href="https://givingfol.io/" target="_blank" rel="noopener noreferrer" class="info-card info-card-link-card">
           <div class="info-card-icon"><i class="fa fa-globe"></i></div>
           <div class="info-card-body">
             <div class="info-card-title">Givingfolio <i class="fa fa-external-link link-icon"></i></div>
             <div class="info-card-meta">Full-stack web app · DigitalOcean</div>
             <p class="info-card-desc">Donation tracking webapp with database, backend, and frontend deployed on
               DigitalOcean.</p>
+          </div>
+        </a> -->
+
+        <a href="https://pypi.org/project/birm/" target="_blank" rel="noopener noreferrer"
+          class="info-card info-card-link-card">
+          <div class="info-card-icon"><i class="fa fa-tachometer"></i></div>
+          <div class="info-card-body">
+            <div class="info-card-title">BIRM <i class="fa fa-external-link link-icon"></i></div>
+            <div class="info-card-meta">Python Package</div>
+            <p class="info-card-desc">Python package for Bayesian Impulse-Response Modeling (BIRM) of athletic
+              performance.</p>
           </div>
         </a>
 
@@ -531,6 +561,90 @@
       </div>
     </section>
 
+    <!-- PUBLICATIONS -->
+    <section id="publications">
+      <div class="section-header">
+        <h2 class="section-title"><i class="fa fa-book"></i>Selected Publications</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="cards-grid">
+
+        <a href="https://doi.org/10.1016/j.envsoft.2018.01.002" target="_blank" rel="noopener noreferrer"
+          class="info-card info-card-link-card">
+          <div class="info-card-icon"><i class="fa fa-tint"></i></div>
+          <div class="info-card-body">
+            <div class="info-card-title">Forecasting urban household water demand using large space-time data <i
+                class="fa fa-external-link link-icon"></i></div>
+            <div class="info-card-meta">Environmental Modelling &amp; Software · 2018 · Co-first author</div>
+            <p class="info-card-desc">Compared statistical and machine learning forecasts on
+              large spatio-temporal data.</p>
+          </div>
+        </a>
+
+        <a href="https://doi.org/10.1007/s00477-016-1337-0" target="_blank" rel="noopener noreferrer"
+          class="info-card info-card-link-card">
+          <div class="info-card-icon"><i class="fa fa-globe"></i></div>
+          <div class="info-card-body">
+            <div class="info-card-title">Semiparametric regression for spatial prediction and uncertainty quantification
+              <i class="fa fa-external-link link-icon"></i>
+            </div>
+            <div class="info-card-meta">Stoch. Environ. Res. Risk Assess. · 2016 · First author</div>
+            <p class="info-card-desc">Bayesian semiparametric spatial models with
+              calibrated uncertainty.</p>
+          </div>
+        </a>
+
+        <a href="https://doi.org/10.1007/s00477-019-01682-2" target="_blank" rel="noopener noreferrer"
+          class="info-card info-card-link-card">
+          <div class="info-card-icon"><i class="fa fa-filter"></i></div>
+          <div class="info-card-body">
+            <div class="info-card-title">Spatio-temporal additive regression model selection for urban water demand <i
+                class="fa fa-external-link link-icon"></i></div>
+            <div class="info-card-meta">Stoch. Environ. Res. Risk Assess. · 2019 · First author</div>
+            <p class="info-card-desc">Model selection for additive spatio-temporal regression
+              on large space-time data.</p>
+          </div>
+        </a>
+
+        <a href="https://doi.org/10.1038/s41598-017-18819-4" target="_blank" rel="noopener noreferrer"
+          class="info-card info-card-link-card">
+          <div class="info-card-icon"><i class="fa fa-map-marker"></i></div>
+          <div class="info-card-body">
+            <div class="info-card-title">Mapping epidemic changes and risks of hemorrhagic fever with renal syndrome <i
+                class="fa fa-external-link link-icon"></i></div>
+            <div class="info-card-meta">Scientific Reports · 2018</div>
+            <p class="info-card-desc">Spatio-temporal risk mapping of an endemic zoonotic
+              disease in Shaanxi, China, 2005–2016.</p>
+          </div>
+        </a>
+
+        <a href="https://doi.org/10.1371/journal.pntd.0003677" target="_blank" rel="noopener noreferrer"
+          class="info-card info-card-link-card">
+          <div class="info-card-icon"><i class="fa fa-eye-slash"></i></div>
+          <div class="info-card-body">
+            <div class="info-card-title">Inapparent dengue infections during an outbreak in Southern China <i
+                class="fa fa-external-link link-icon"></i></div>
+            <div class="info-card-meta">PLoS Neglected Tropical Diseases · 2015</div>
+            <p class="info-card-desc">Estimated the burden of undetected infections during
+              an outbreak.</p>
+          </div>
+        </a>
+
+        <a href="https://doi.org/10.1002/jmv.23909" target="_blank" rel="noopener noreferrer"
+          class="info-card info-card-link-card">
+          <div class="info-card-icon"><i class="fa fa-heartbeat"></i></div>
+          <div class="info-card-body">
+            <div class="info-card-title">Subclinical H5N1 avian influenza infections among Nigerian poultry workers <i
+                class="fa fa-external-link link-icon"></i></div>
+            <div class="info-card-meta">Journal of Medical Virology · 2014</div>
+            <p class="info-card-desc">Serological surveillance for silent spillover of a
+              pandemic-potential pathogen.</p>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
     <!-- EDUCATION -->
     <section id="education">
       <div class="section-header">
@@ -542,6 +656,10 @@
           <div class="edu-left">
             <span class="edu-degree">PhD, Agricultural and Biological Engineering</span>
             <span class="edu-school">University of Florida</span>
+            <br>
+            <p><a href="https://ufdcimages.uflib.ufl.edu/UF/E0/05/20/90/00001/MERRILL_H.pdf" target="_blank"
+                rel="noopener noreferrer">Dissertation</a>: Spatio-temporal statistical methods for biological and
+              environmental modeling with high dimensional data integration</p>
           </div>
           <span class="edu-year">2014 – 2018</span>
         </div>

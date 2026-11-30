@@ -8,15 +8,15 @@ const originalBioText = bioTextEl ? bioTextEl.innerHTML : '';
 const roleConfig = {
   ds: {
     title: 'Data Scientist',
-    bio: 'Outcome-driven <strong>Data Scientist</strong> with 9+ years applying advanced probabilistic and deep learning methods to high-impact problems in agriculture and global health. Expert in Bayesian modeling, uncertainty quantification, and probabilistic forecasting. Author of multiple <a href="https://scholar.google.com/citations?user=Tpw16M0AAAAJ" target="_blank" rel="noopener noreferrer">peer-reviewed publications</a> and <a href="https://patents.google.com/?inventor=Hunter+Merrill" target="_blank" rel="noopener noreferrer">patents</a>.',
+    bio: '<strong>Data Scientist</strong> with 9+ years applying advanced probabilistic and deep learning methods to high-impact problems in agriculture, infectious diseases and global health. Expert in Bayesian modeling, uncertainty quantification, and probabilistic forecasting. Author of 13 <a href="https://scholar.google.com/citations?user=Tpw16M0AAAAJ" target="_blank" rel="noopener noreferrer">peer-reviewed publications</a> and 12 <a href="https://patents.google.com/?inventor=Hunter+Merrill" target="_blank" rel="noopener noreferrer">patents</a>.',
   },
   mle: {
     title: 'Machine Learning Engineer',
-    bio: 'Outcome-driven <strong>ML Engineer</strong> with end-to-end experience building and deploying production ML systems — from large-scale data processing and model development to cloud infrastructure (AWS, GCP, DigitalOcean), CI/CD pipelines, Docker containerization, and mobile app development with edge inference. Delivered real-world systems for agriculture and global health.',
+    bio: '<strong>ML Engineer</strong> with end-to-end experience building and deploying production ML systems — from large-scale data processing and model development to cloud infrastructure (AWS, GCP, DigitalOcean), CI/CD pipelines, Docker containerization, and mobile app development with edge inference. Delivered real-world systems for agriculture and global health.',
   },
   lead: {
     title: 'Technical Program Lead',
-    bio: 'Outcome-driven <strong>Technical Program Lead</strong> with 4+ years leading cross-functional agile teams to deliver scalable AI solutions for agriculture and global health. Defines scientific strategy, sets quarterly roadmaps, manages stakeholders, and aligns data science research with commercial business goals.',
+    bio: '<strong>Technical Program Lead</strong> with 6+ years leading cross-functional agile teams to deliver scalable AI solutions for agriculture, infectious diseases and global health. Defines scientific strategy, sets quarterly roadmaps, manages stakeholders, and aligns data science research with commercial goals.',
   },
 };
 

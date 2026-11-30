@@ -838,6 +838,7 @@ main {
   font-size: 0.8rem;
   color: var(--text-muted);
   white-space: nowrap;
+  align-self: flex-start;
 }
 
 /* ===== FOOTER ===== */
