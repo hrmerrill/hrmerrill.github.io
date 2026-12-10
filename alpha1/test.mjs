@@ -10,6 +10,7 @@ const ctx = vm.createContext({
   document: { body, getElementById: (id) => (els[id] ??= {}), addEventListener() {} },
   navigator: { vibrate: () => vibrations++ },
   setInterval() {},
+  setTimeout: (f) => setTimeout(f, 0),
   Date: { now: () => t },
 });
 vm.runInContext(html.match(/<script>([\s\S]*)<\/script>/)[1], ctx);
@@ -61,3 +62,12 @@ console.log("ok");
 
 // Raw RR log for the CSV download.
 assert.equal(run("log[0]").split(",").slice(1).join(), "300,0.5");
+
+// Auto-reconnect: retries until the strap is back, marks the gap in the CSV log.
+const ch = { addEventListener() {}, startNotifications: async () => {} };
+run(`connected = true; dev = { name: "HRM", gatt: { connect: async () => { if (globalThis.fail-- > 0) throw Error("x");
+  return { getPrimaryService: async () => ({ getCharacteristic: async () => globalThis.ch }) }; } } }`);
+Object.assign(ctx, { fail: 1, ch });
+const n = run("log.length");
+await ctx.reconnect();
+assert.deepEqual([run("connected"), run("drops"), run("log.length"), run("log.at(-1)").endsWith(",,")], [true, 1, n + 1, true]);

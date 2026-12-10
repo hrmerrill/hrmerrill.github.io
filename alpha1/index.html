@@ -145,28 +145,39 @@ async function wake() {
 }
 document.addEventListener("visibilitychange", () => connected && document.visibilityState === "visible" && wake());
 
+let dev = null, drops = 0;
+async function attach() {  // (re)subscribe; a known device reconnects without a user tap
+  const svc = await (await dev.gatt.connect()).getPrimaryService("heart_rate");
+  const ch = await svc.getCharacteristic("heart_rate_measurement");
+  beats = []; clock = 0; lastRR = Date.now();  // fresh window: don't splice beats across a dropout
+  ch.addEventListener("characteristicvaluechanged", onMeasurement);
+  await ch.startNotifications();
+  connected = true;
+  $("info").textContent = `Connected to ${dev.name || "strap"}${drops ? ` · reconnects ${drops}` : ""}.`;
+}
+async function reconnect() {
+  connected = false;
+  drops++;
+  log.push(`${Date.now()},,`);  // empty row marks a disconnect in the CSV
+  $("a1").className = "stale";
+  while (!connected) {
+    $("info").textContent = `Strap disconnected · reconnecting… (${drops})`;
+    try { await attach(); } catch { await new Promise((r) => setTimeout(r, 2000)); }
+  }
+}
+
 $("go").onclick = async () => {
   if (!navigator.bluetooth) {
     $("info").textContent = "No Web Bluetooth in this browser. Use Chrome, Edge or Samsung Internet.";
     return;
   }
   try {
-    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ["heart_rate"] }] });
-    dev.addEventListener("gattserverdisconnected", () => {
-      connected = false;
-      $("a1").className = "stale";
-      $("info").textContent = "Disconnected.";
-      $("go").hidden = false;
-    });
-    const svc = await (await dev.gatt.connect()).getPrimaryService("heart_rate");
-    const ch = await svc.getCharacteristic("heart_rate_measurement");
-    beats = []; clock = 0; lastRR = Date.now(); hr = null; hist = []; since = Date.now();  // fresh window: don't splice across a dropout
-    ch.addEventListener("characteristicvaluechanged", onMeasurement);
-    await ch.startNotifications();
-    connected = true;
+    dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ["heart_rate"] }] });
+    dev.addEventListener("gattserverdisconnected", reconnect);
+    hr = null; hist = []; since = Date.now(); drops = 0;
+    await attach();
     $("go").hidden = true;
     $("save").hidden = false;
-    $("info").textContent = `Connected to ${dev.name || "strap"}.`;
     wake();
   } catch (err) {
     $("info").textContent = err.message;
