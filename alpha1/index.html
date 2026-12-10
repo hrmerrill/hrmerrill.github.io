@@ -30,22 +30,30 @@
 <button id="go">Connect strap</button>
 <script>
 // DFA-α1 from a Bluetooth heart-rate strap's RR intervals. Same method as
-// garmin-periphery scripts/dfa_a1.py: 2-min window, 5 s step, boxes 4-16 beats,
-// beats >20% off the local 11-beat median dropped. Nothing leaves the browser.
-// Slow-down cue: 5-min median of clean (<3% artifact) α1 values < 0.75, with at
+// garmin-periphery scripts/dfa_a1.py: 2-min window, 5 s step, boxes 4-16 beats.
+// Intervals ~k x the local 11-beat median are k missed beats and get split (Rogers
+// et al. 2021, Sensors 21:821); others >20% off are dropped. Nothing leaves the browser.
+// Slow-down cue: 5-min median of clean (<=6% restored, <=3% dropped) α1 values < 0.75, with at
 // least half the window clean. After a cue, skip WINDOW_S (mixed-pace windows)
 // and restart the median, so one drift triggers one cue.
-const WINDOW_S = 120, STEP_S = 5, HOLD_S = 300, VT1 = 0.75, MAX_ART = 0.03;
+const WINDOW_S = 120, STEP_S = 5, HOLD_S = 300, VT1 = 0.75, MAX_FIX = 0.06, MAX_DROP = 0.03;
 
 // --- math ---
 function clean(rr) {
-  const kept = rr.filter((v, i) => {
+  const kept = [];
+  let added = 0, dropped = 0;
+  rr.forEach((v, i) => {
     const nb = [];
     for (let j = i - 5; j <= i + 5; j++) nb.push(rr[Math.min(Math.max(j, 0), rr.length - 1)]);
     nb.sort((a, b) => a - b);
-    return Math.abs(v - nb[5]) <= 0.2 * nb[5];
+    const r = v / nb[5], k = Math.round(r);
+    if (Math.abs(r - 1) <= 0.2) kept.push(v);
+    else if (k >= 2 && Math.abs(r / k - 1) <= 0.15) {
+      for (let j = 0; j < k; j++) kept.push(v / k);
+      added += k - 1;
+    } else dropped++;
   });
-  return { kept, artifact: 1 - kept.length / rr.length };
+  return { kept, corrected: added / kept.length, dropped: dropped / rr.length };
 }
 
 function dfaA1(rr) {
@@ -105,12 +113,13 @@ function update() {
     $("info").textContent = `Warming up… ${Math.round(WINDOW_S - span)} s`;
     return;
   }
-  const { kept, artifact } = clean(beats.map((b) => b[1]));
+  const { kept, corrected, dropped } = clean(beats.map((b) => b[1]));
   const a1 = dfaA1(kept);
   $("a1").textContent = a1.toFixed(2);
   $("a1").className = a1 < 0.5 ? "vt2" : a1 < VT1 ? "vt1" : "";
 
-  if (artifact <= MAX_ART && now >= since) hist.push([now, a1]);
+  const ok = corrected <= MAX_FIX && dropped <= MAX_DROP;
+  if (ok && now >= since) hist.push([now, a1]);
   hist = hist.filter((h) => h[0] > now - HOLD_S * 1000);
   const med = hist.length ? median(hist.map((h) => h[1])) : NaN;
   const ready = now - since >= HOLD_S * 1000 && hist.length >= HOLD_S / STEP_S / 2;
@@ -125,8 +134,8 @@ function update() {
     (now < since
       ? `Hold the new pace · ${Math.ceil((since - now) / 1000)} s`
       : `5-min median ${isNaN(med) ? "–" : med.toFixed(2)}${ready ? "" : " (collecting)"}`) +
-    `\n${kept.length} beats · ${(artifact * 100).toFixed(1)}% artifacts` +
-    (artifact > MAX_ART ? " ⚠ unreliable" : "") + ` · slow-downs ${slowdowns}`;
+    `\n${kept.length} beats · ${(corrected * 100).toFixed(1)}% restored · ${(dropped * 100).toFixed(1)}% dropped` +
+    (ok ? "" : " ⚠ unreliable") + ` · slow-downs ${slowdowns}`;
 }
 
 async function wake() {

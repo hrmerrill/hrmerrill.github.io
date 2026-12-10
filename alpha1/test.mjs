@@ -22,15 +22,20 @@ assert.deepEqual([run("hr"), run("beats.length"), run("beats[0][1]")], [300, 1, 
 ctx.onMeasurement(pkt([0x10, 150, 0, 2, 0, 2]));
 assert.deepEqual([run("hr"), run("beats.length")], [150, 3]);
 
-// White noise -> alpha1 ~ 0.5.
+// White noise -> alpha1 ~ 0.5 (short-scale DFA reads ~0.58; Brownian would be ~1.5).
 const noise = Array.from({ length: 4000 }, () => 1 + (Math.random() - 0.5) * 0.1);
-assert(Math.abs(ctx.dfaA1(noise) - 0.5) < 0.1);
+assert(Math.abs(ctx.dfaA1(noise) - 0.5) < 0.15);
+
+// Missed-beat correction: 2x interval split, ~1.6x dropped.
+const c = ctx.clean([...Array(10).fill(0.5), 1.0, ...Array(9).fill(0.5), 0.8, ...Array(9).fill(0.5)]);
+assert(c.kept.length === 30 && c.kept.every((v) => v === 0.5));
+assert(Math.abs(c.corrected - 1 / 30) < 1e-12 && Math.abs(c.dropped - 1 / 30) < 1e-12);
 
 // Cue timing, with alpha1 and artifact rate stubbed.
 for (let i = 0; i < 300; i++) ctx.onMeasurement(pkt([0x10, 120, 0, 2]));  // 150 s of beats
 run("connected = true; since = 0; hist = []; slowdowns = 0");
 let a1 = 0.9, art = 0;
-run("dfaA1 = () => globalThis.A1; clean = (rr) => ({ kept: rr, artifact: globalThis.ART })");
+run("dfaA1 = () => globalThis.A1; clean = (rr) => ({ kept: rr, corrected: 0, dropped: globalThis.ART })");
 const step = () => { t += 5000; ctx.A1 = a1; ctx.ART = art; run("lastRR = Date.now(); update()"); };
 const slowdowns = () => run("slowdowns");
 
