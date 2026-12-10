@@ -71,3 +71,13 @@ Object.assign(ctx, { fail: 1, ch });
 const n = run("log.length");
 await ctx.reconnect();
 assert.deepEqual([run("connected"), run("drops"), run("log.length"), run("log.at(-1)").endsWith(",,")], [true, 1, n + 1, true]);
+
+// Silent link: watchdog reconnects after STALL_MS; short gap keeps the window, long gap resets it.
+const disc = () => run("dev.gatt.disconnect = () => {}");
+disc(); run("beats = [[1, 0.5]]; lastRR = Date.now()"); t += 10000;
+await ctx.reconnect(); run("connected = true");
+assert.equal(run("beats.length"), 1);
+run("lastRR = Date.now()"); t += 16000; disc();
+const d0 = run("drops");
+run("update()"); await new Promise((r) => setTimeout(r, 10));
+assert.deepEqual([run("drops"), run("connected"), run("beats.length")], [d0 + 1, true, 0]);

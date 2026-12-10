@@ -37,7 +37,7 @@
 // Slow-down cue: 5-min median of clean (<=6% restored, <=3% dropped) α1 values < 0.75, with at
 // least half the window clean. After a cue, skip WINDOW_S (mixed-pace windows)
 // and restart the median, so one drift triggers one cue.
-const WINDOW_S = 120, STEP_S = 5, HOLD_S = 300, VT1 = 0.75, MAX_FIX = 0.06, MAX_DROP = 0.03;
+const STALL_MS = 15000, WINDOW_S = 120, STEP_S = 5, HOLD_S = 300, VT1 = 0.75, MAX_FIX = 0.06, MAX_DROP = 0.03;
 
 // --- math ---
 function clean(rr) {
@@ -105,9 +105,9 @@ function update() {
   if (!connected) return;
   const now = Date.now();
   beats = beats.filter((b) => b[0] > clock - WINDOW_S);
-  if (now - lastRR > 10000) {
-    $("a1").className = "stale";
-    $("info").textContent = hr ? "Heart rate OK, but the strap is not sending RR intervals." : "Waiting for strap…";
+  if (now - lastRR > STALL_MS) {  // link open but silent (seen on a 10k): force a fresh connection
+    dev.gatt.disconnect();
+    reconnect();
     return;
   }
   const span = beats.length ? clock - beats[0][0] + beats[0][1] : 0;
@@ -149,13 +149,16 @@ let dev = null, drops = 0;
 async function attach() {  // (re)subscribe; a known device reconnects without a user tap
   const svc = await (await dev.gatt.connect()).getPrimaryService("heart_rate");
   const ch = await svc.getCharacteristic("heart_rate_measurement");
-  beats = []; clock = 0; lastRR = Date.now();  // fresh window: don't splice beats across a dropout
   ch.addEventListener("characteristicvaluechanged", onMeasurement);
   await ch.startNotifications();
+  // Splicing over a <=15 s hole shifts α1 ~+0.01 (±0.04); longer gaps may span a pace change.
+  if (Date.now() - lastRR > STALL_MS) beats = [];
+  lastRR = Date.now();
   connected = true;
   $("info").textContent = `Connected to ${dev.name || "strap"}${drops ? ` · reconnects ${drops}` : ""}.`;
 }
 async function reconnect() {
+  if (!connected) return;  // watchdog and disconnect event can both fire
   connected = false;
   drops++;
   log.push(`${Date.now()},,`);  // empty row marks a disconnect in the CSV
