@@ -28,6 +28,7 @@
 <div id="hr"></div>
 <div id="info">Wet the strap, then connect. Chrome / Edge / Samsung Internet only.</div>
 <button id="go">Connect strap</button>
+<button id="save" hidden>Save beats (CSV)</button>
 <script>
 // DFA-α1 from a Bluetooth heart-rate strap's RR intervals. Same method as
 // garmin-periphery scripts/dfa_a1.py: 2-min window, 5 s step, boxes 4-16 beats.
@@ -83,7 +84,7 @@ const median = (a) => {
 
 const $ = (id) => document.getElementById(id);
 let beats = [], clock = 0, lastRR = 0, hr = null, connected = false, lock = null;
-let hist = [], since = 0, slowdowns = 0;
+let hist = [], since = 0, slowdowns = 0, log = [];  // log: every RR received, kept across reconnects
 
 function onMeasurement(e) {  // Bluetooth Heart Rate Measurement (0x2A37)
   const d = e.target.value, f = d.getUint8(0);
@@ -94,6 +95,7 @@ function onMeasurement(e) {  // Bluetooth Heart Rate Measurement (0x2A37)
     const rr = d.getUint16(i, true) / 1024;
     clock += rr;  // beat clock, like the script
     beats.push([clock, rr]);
+    log.push(`${Date.now()},${hr},${rr}`);
     lastRR = Date.now();
   }
   $("hr").textContent = `${hr} bpm`;
@@ -163,11 +165,18 @@ $("go").onclick = async () => {
     await ch.startNotifications();
     connected = true;
     $("go").hidden = true;
+    $("save").hidden = false;
     $("info").textContent = `Connected to ${dev.name || "strap"}.`;
     wake();
   } catch (err) {
     $("info").textContent = err.message;
   }
+};
+$("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([["unix_ms,hr_bpm,rr_s", ...log].join("\n")], { type: "text/csv" }));
+  a.download = `rr_${new Date().toISOString().slice(0, 19).replace(/:/g, "")}.csv`;
+  a.click();
 };
 setInterval(update, STEP_S * 1000);
 </script>

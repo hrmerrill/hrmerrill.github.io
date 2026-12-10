@@ -58,3 +58,6 @@ art = 0.05;  // artifact-heavy readings never trigger a cue
 for (let i = 0; i < 200; i++) step();
 assert.equal(slowdowns(), 2);
 console.log("ok");
+
+// Raw RR log for the CSV download.
+assert.equal(run("log[0]").split(",").slice(1).join(), "300,0.5");
