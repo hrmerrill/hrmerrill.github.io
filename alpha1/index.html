@@ -37,7 +37,7 @@
 // Slow-down cue: 5-min median of clean (<=6% restored, <=3% dropped) α1 values < 0.75, with at
 // least half the window clean. After a cue, skip WINDOW_S (mixed-pace windows)
 // and restart the median, so one drift triggers one cue.
-const STALL_MS = 15000, WINDOW_S = 120, STEP_S = 5, HOLD_S = 300, VT1 = 0.75, MAX_FIX = 0.06, MAX_DROP = 0.03;
+const STALL_MS = 15000, SPLICE_MS = 20000, WINDOW_S = 120, STEP_S = 5, HOLD_S = 300, VT1 = 0.75, MAX_FIX = 0.06, MAX_DROP = 0.03;
 
 // --- math ---
 function clean(rr) {
@@ -151,8 +151,9 @@ async function attach() {  // (re)subscribe; a known device reconnects without a
   const ch = await svc.getCharacteristic("heart_rate_measurement");
   ch.addEventListener("characteristicvaluechanged", onMeasurement);
   await ch.startNotifications();
-  // Splicing over a <=15 s hole shifts α1 ~+0.01 (±0.04); longer gaps may span a pace change.
-  if (Date.now() - lastRR > STALL_MS) beats = [];
+  // Splicing over a <=20 s hole shifts α1 ~+0.01 (checked on 3 runs' saved beats); longer gaps
+  // may span a pace change. Reconnects after the strap's ~4-min drops take 2-35 s.
+  if (Date.now() - lastRR > SPLICE_MS) beats = [];
   lastRR = Date.now();
   connected = true;
   $("info").textContent = `Connected to ${dev.name || "strap"}${drops ? ` · reconnects ${drops}` : ""}.`;
