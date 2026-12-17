@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<head>
+  <title>Maximum Heart Rate - Bayesian Assessment of Metabolic Markers - Hunter Merrill</title>
+  <meta name="description" content="A training journal in which Hunter uses blood lactate data and Bayesian inference to estimate my
+    aerobic and lactate thresholds.">
+  <meta charset="UTF-8">
+  <meta name="robots" content="index, follow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://hrmerrill.github.io/bamm/documentation/max_heart_rate.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <nav class="nav-panel">
+    <div class="nav-container">
+      <a href="../index.html" class="nav-brand">BAMM Journal</a>
+      <div class="nav-links">
+        <a href="../index.html">Home</a>
+        <a href="index.html">Documentation</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2>
+      <strong>BAMM Documentation</strong>
+      Estimating maximum heart rate from every run.
+    </h2>
+    <p>I now have
+      a little over two years of recorded runs including some
+      all-out efforts (e.g., the lactate tests). Theoretically, my maximum heart rate is the
+      ceiling under which all of these runs lie, so the question is how to estimate a ceiling from observations that
+      never exceed it. A sampling of my highest recorded heart rates: 191 (treadmill 5k), 190 (outdoor 5k),
+      and 188 (interval session) and 189 (the most recent lactate test).</p>
+
+    <p>A naive estimate might be to just take the max: 191. Alternatively, we could compute a maximimum likelihood estimate. If the peaks were uniformly distributed between 0 and the maximum, the estimator from the largest of
+      <em>n</em> observations is</p>
+    <img src="https://latex.codecogs.com/svg.image?\frac{n&plus;1}{n}\max_i&space;y_i" height="50px">
+    <p>Which, for 15 high-effort runs, gives 203.7. This seems too high, and heart rate does not start at zero. The fix is to apply the same idea to the
+      gaps above a threshold (say, the 16th highest max heart rate: 183.5 bpm) instead of to the raw peaks, which gives about
+      191.5 bpm. That is a point estimate, though, and I want a distribution.</p>
+
+    <h3>An extreme value model</h3>
+    <p>Extreme value theory says that the amounts by which the top peaks exceed a high threshold approximately follow
+      a generalized Pareto distribution (GPD). When the shape parameter <em>&xi;</em> is negative, the distribution has
+      a finite upper limit, and that limit is HRmax:</p>
+    <img
+      src="https://latex.codecogs.com/svg.image?y_i-u\sim\text{GPD}(\sigma,\xi),\quad\xi<0,\quad\text{HRmax}=u-\sigma/\xi"
+      height="30px">
+    <p>The uniform distribution above is a special case: <em>&xi;</em>&nbsp;=&nbsp;&minus;1. Values above &minus;1 mean peaks near the
+      ceiling are rare, and values below it mean they cluster there. I place a uniform
+      [&minus;1.5, &minus;0.05] prior on <em>&xi;</em> and a uniform [max, max&nbsp;+&nbsp;15] prior on HRmax, use the top <em>k</em>&nbsp;=&nbsp;15 peaks,
+      and compute the posterior on a grid. Peaks are recorded as whole beats per minute, so I add uniform
+      &plusmn;0.5 bpm noise to them (dequantization) before fitting.</p>
+    <canvas id="maxChart"></canvas>
+    <div id="image-section" class="image-section" style="position: relative">
+      <script src="../data/max_hr.js"></script>
+      <script>
+        Chart.defaults.font.family = "Roboto";
+        new Chart(document.getElementById('maxChart').getContext('2d'), {
+          type: 'line',
+          data: {
+            datasets: [{
+              label: 'HRmax posterior',
+              data: JSON.parse(max_kde),
+              borderColor: '#00000000',
+              backgroundColor: '#FFFF0099',
+              fill: true,
+              tension: 0
+            }]
+          },
+          options: {
+            elements: { point: { radius: 0 } },
+            scales: {
+              x: { type: 'linear', title: { display: true, text: 'Heart rate (bpm)' } },
+              y: { display: false }
+            }
+          }
+        });
+      </script>
+    </div>
+    <p>The posterior median is 192.5 bpm, with a 90% credible interval of 191.2&ndash;201.5 bpm. The lower edge is
+      sharp because my true maximum heart rate cannot be below a heart rate I have already reached. The upper tail is long,
+      possibly because some of the top 15 runs weren't actually maximal efforts, and the model has no way to tell. The results
+      depend on <em>k</em>: with the top 30 peaks the median moves to about 195.</p>
+
+    <!-- TODO: link from index.html / previous page -->
+    <p><a href="../index.html">Home</a></p>
+  </div>
+</body>
+
+</html>
