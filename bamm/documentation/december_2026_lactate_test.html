@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<head>
+  <title>December 2026 Lactate Test - Bayesian Assessment of Metabolic Markers - Hunter Merrill</title>
+  <meta name="description" content="A training journal in which Hunter compares lactate thresholds from a December 2026 blood lactate test
+    with those from Feb/March 2025.">
+  <meta charset="UTF-8">
+  <meta name="robots" content="index, follow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://hrmerrill.github.io/bamm/documentation/december_2026_lactate_test.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <nav class="nav-panel">
+    <div class="nav-container">
+      <a href="../index.html" class="nav-brand">BAMM Journal</a>
+      <div class="nav-links">
+        <a href="../index.html">Home</a>
+        <a href="../index.html#journal">Journal</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2>
+      <strong>BAMM Documentation</strong>
+      December 2026 lactate test.
+    </h2>
+    <p>
+      I've been running. Slowly. Over the past 18 months I haven't followed a workout plan, just a general guideline to
+      increase my running volume, and keep most workouts to a low intensity.
+    </p>
+    <p>
+      Based on <a href="simpler_lactate_test.html">this comparison of methods</a>, I'm using the Gaussian process model for this test,
+      with AeT being the point at which lactate exceeds my baseline (the 95th percentile of a normal distribution fitted to
+      readings below 110 bpm, pooled across all of my tests) and LT where it exceeds 4 mmol/L. This time I've modified
+      the GP to enforce monotonicity to prevent wiggles that cross a threshold multiple times, which would cause multimodal threshold posteriors.
+    </p>
+    <canvas id="lactateChart"></canvas>
+    <h3>It worked!</h3>
+    <p>
+      This is an incredibly rewarding visualization.
+    </p>
+    <canvas id="thresholdChart"></canvas>
+    <p>My AeT has increased dramatically. Even my LT has increased (99.8% posterior probability that my new LT is larger than my old LT).</p>
+    <script src="../data/december_2026.js"></script>
+    <script src="../scripts/december_2026_lactate_test.js"></script>
+    <p><a href="../index.html">Home</a> | <a href="simpler_lactate_test.html">Previous</a> | <a href="max_heart_rate.html">Next</a></p>
+  </div>
+</body>
+
+</html>

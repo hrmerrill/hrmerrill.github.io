@@ -24,7 +24,7 @@
       <a href="../index.html" class="nav-brand">BAMM Journal</a>
       <div class="nav-links">
         <a href="../index.html">Home</a>
-        <a href="index.html">Documentation</a>
+        <a href="../index.html#journal">Journal</a>
       </div>
     </div>
   </nav>
@@ -32,39 +32,57 @@
   <div class="container">
     <h2>
       <strong>BAMM Documentation</strong>
-      [IN PROGRESS.] A simpler blood lactate test.
+      Different methods for blood lactate test analysis.
     </h2>
     <p>
       I showed this journal to a friend who suggested a simpler framework. There are two changepoints we care about:
-      the lactate threshold, at which point the lactate in the blood begins accumulating over some baseline
-      value, and the aerobic threshold, at which point the lactate concentration begins to increase at an
-      even faster rate. These changepoints will be evident in the data as a change in slope of lactate
-      concentration with heart rate. This suggests a simple linear model with two changepoints.
+      AeT, the point at which the lactate in the blood begins accumulating over some baseline
+      value, and LT, the point at which the lactate concentration begins to increase at an
+      even faster rate. These changepoints might be evident in the data as, e.g., a change in slope of lactate
+      concentration with heart rate. This suggests a simple piecewise linear model with two changepoints.
     </p>
     <p>
       Given this simpler framework, I can fit a simpler model: a piecewise linear model with two changepoints.
       This is a well-established model with well-maintained software to fit it, e.g., the python package
-      <a href="https://pypi.org/project/piecewise-regression/">piecewise-regression</a>.
+      <a href="https://pypi.org/project/piecewise-regression/">piecewise-regression</a>. I'll be using a Bayesian
+      version of this method, with a prior on the first threshold equal to the posterior distribution of the last lactate test.
     </p>
     <p>
-      I combined my two lactate tests (22 Feb and 24 Mar 2025) and fit the two-changepoint model in a Bayesian way:
-      a continuous piecewise-linear curve with slopes that can only steepen (a N(122, 6) prior on the first breakpoint, taken from the AeT posterior on the blood lactate page; flat priors elsewhere; Gaussian noise), sampled
-      with MCMC. Each curve below is a draw from the posterior; the thick line is the posterior median.
+      I conducted two new lactate tests in February and March 2025. Given that the data from each test follow the same pattern and that
+      my training in the month between tests could be described as "maintenance," I fit a single model to both tests to attempt
+      to tighten the uncertainty intervals around estimated thresholds.
     </p>
     <canvas id="lactateChart"></canvas>
-    <h3>First threshold</h3>
+    <h3>First threshold: AeT</h3>
     <p>
-      Three ways to define it: the first breakpoint, the heart rate at which the fitted curve exceeds 2 mmol/L (as in
-      the previous analysis), and the heart rate at which it exceeds my baseline, defined as the 95th percentile of a
-      normal distribution fitted to my lactate observations below 110 bpm.
+      We now have three ways to define AeT. The first is the heart rate at which the fitted curve exceeds 2 mmol/L (as in
+      the previous analysis). The other two are two different interpretations of the point at which lactate accumulates over a baseline: first, the heart rate at which lactate exceeds my baseline which I define as the 95th percentile of a
+      normal distribution fitted to my resting lactate observations: 1.83 mmol/L. Second, we can use the changepoint itself as the estimate. Below are the results.
     </p>
     <canvas id="aetChart"></canvas>
-    <h3>Second threshold (LT)</h3>
-    <p>The second breakpoint, and the heart rate at which the fitted curve exceeds 4 mmol/L.</p>
+    <p>As expected, different criteria give different results. The breakpoint estimate has the most uncertainty; there are many
+      candidate breakpoints that fit the data equally well. Let's compare estimates and uncertainty across models, criteria, and
+      tests simultaneously:
+    </p>
+    <canvas id="compareChart"></canvas>
+    <p>Most obvious is the high uncertainty in the changepoint estimates, especially over the January lactate tests.
+      If we aren't using the changepoint estimate then there's not much value of the changepoint model over the gaussian
+      process. The choice that's left is therefore which baseline to use: 2, or the personalized quantile.
+    </p>
+    <h3>Second threshold: LT</h3>
+    <p>We repeat this for the second threshold.</p>
     <canvas id="ltChart"></canvas>
+    <p>Notable here is the wider uncertainty in the January tests compared to Feb/March. The point estimates across 
+      methods are relatively similar, and, excluding the January changepoint estimates, the uncertainty intervals are
+      similar too.
+    </p>
+    <p>Given these results, I think I'll stick with the GP as the model, and I'll use my 95th percentile resting lactate
+      as the baseline for AeT, and 4 mmol/L as the cutoff for LT.
+    </p>
     <script src="../data/simpler_lactate.js"></script>
+    <script src="../data/compare.js"></script>
     <script src="../scripts/simpler_lactate_test.js"></script>
-    <p><a href="../index.html">Home</a> | <a href="another_data_point.html">Previous</a></p>
+    <p><a href="../index.html">Home</a> | <a href="blood_lactate_test.html">Previous</a> | <a href="december_2026_lactate_test.html">Next</a></p>
   </div>
 </body>
 

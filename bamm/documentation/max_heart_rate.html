@@ -24,7 +24,7 @@
       <a href="../index.html" class="nav-brand">BAMM Journal</a>
       <div class="nav-links">
         <a href="../index.html">Home</a>
-        <a href="index.html">Documentation</a>
+        <a href="../index.html#journal">Journal</a>
       </div>
     </div>
   </nav>
@@ -39,7 +39,7 @@
       all-out efforts (e.g., the lactate tests). Theoretically, my maximum heart rate is the
       ceiling under which all of these runs lie, so the question is how to estimate a ceiling from observations that
       never exceed it. A sampling of my highest recorded heart rates: 191 (treadmill 5k), 190 (outdoor 5k),
-      and 188 (interval session) and 189 (the most recent lactate test).</p>
+      188 (interval session) and 189 (the most recent lactate test).</p>
 
     <p>A naive estimate might be to just take the max: 191. Alternatively, we could compute a maximimum likelihood estimate. If the peaks were uniformly distributed between 0 and the maximum, the estimator from the largest of
       <em>n</em> observations is</p>
@@ -90,10 +90,66 @@
     <p>The posterior median is 192.5 bpm, with a 90% credible interval of 191.2&ndash;201.5 bpm. The lower edge is
       sharp because my true maximum heart rate cannot be below a heart rate I have already reached. The upper tail is long,
       possibly because some of the top 15 runs weren't actually maximal efforts, and the model has no way to tell. The results
-      depend on <em>k</em>: with the top 30 peaks the median moves to about 195.</p>
+      depend on <em>k</em>: with small <em>k</em> there will be large uncertainty because of the small sample size, and with large <em>k</em> uncertainty will increase again because sub-maximal efforts will introduce larger gaps from the threshold.</p>
 
-    <!-- TODO: link from index.html / previous page -->
-    <p><a href="../index.html">Home</a></p>
+    <p>Repeating the fit for every <em>k</em> from 1 to 30 shows the tradeoff:</p>
+    <canvas id="kChart"></canvas>
+    <div class="image-section" style="position: relative">
+      <script>
+        const scan = JSON.parse(max_k_scan);
+        const at = i => scan.map(s => ({ x: s.k, y: s.q[i] }));
+        const notes = {
+          id: 'notes',
+          afterDatasetsDraw({ ctx, chartArea, scales: { x, y } }) {
+            ctx.save();
+            ctx.font = '13px Roboto';
+            ctx.fillStyle = '#333';
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'left';
+            ctx.fillText('\u2190 few runs: too little data', x.getPixelForValue(1.5), y.getPixelForValue(198.5));
+            ctx.textAlign = 'right';
+            ctx.fillText('more runs: easier efforts creep in \u2192', x.getPixelForValue(29.5), y.getPixelForValue(198.5));
+            ctx.fillText('highest recorded (191)', chartArea.right - 4, y.getPixelForValue(190.6));
+            const k = x.getPixelForValue(15);
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = '#777';
+            ctx.beginPath();
+            ctx.moveTo(k, chartArea.top);
+            ctx.lineTo(k, chartArea.bottom);
+            ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText('k = 15 (used above)', k, chartArea.top + 4);
+            ctx.restore();
+          }
+        };
+        new Chart(document.getElementById('kChart').getContext('2d'), {
+          type: 'line',
+          plugins: [notes],
+          data: {
+            datasets: [
+              { label: '95%', data: at(2), borderColor: '#00000000', backgroundColor: '#FFE06680', fill: '+1', pointRadius: 0 },
+              { label: '5%', data: at(0), borderColor: '#00000000', pointRadius: 0 },
+              { label: 'Median', data: at(1), borderColor: '#DAA520', backgroundColor: '#DAA520', pointRadius: 3 },
+              { label: 'Highest recorded', data: [{ x: 1, y: 191 }, { x: 30, y: 191 }], borderColor: '#888', borderDash: [6, 4], borderWidth: 1, pointRadius: 0 }
+            ]
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { type: 'linear', min: 1, max: 30, title: { display: true, text: 'k (number of top runs used)' } },
+              y: { min: 190, max: 206, title: { display: true, text: 'HRmax (bpm): median and 5\u201395%' } }
+            }
+          }
+        });
+      </script>
+    </div>
+    <p>With few runs, there is too little data to inform the ceiling, so the interval is wide. Around
+      <em>k</em>&nbsp;=&nbsp;12&ndash;19 it is narrowest and the median settles at about 192.5. Past 20, easier
+      runs enter the fit, which makes the model allow more headroom above the highest recorded heart rate,
+      and both the median and the upper tail drift up.</p>
+
+    <p><a href="../index.html">Home</a> | <a href="december_2026_lactate_test.html">Previous</a></p>
   </div>
 </body>
 

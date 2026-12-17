@@ -1,31 +1,10 @@
 const ctx = document.getElementById('myChart').getContext('2d');
 
-// Function to calculate normal distribution probability density
-function normalDistribution(x, mean, stdDev) {
-  const exponent = -Math.pow(x - mean, 2) / (2 * Math.pow(stdDev, 2));
-  const coefficient = 1 / (stdDev * Math.sqrt(2 * Math.PI));
-  return coefficient * Math.exp(exponent);
-}
-
-const LTmean = 168;
-const LTstdDev = 4;
-const LTprior = [];
-
-const labels = [];
-
-// Generate data points for the chart
-const startX = 90;
-const endX = 210;
-const step = 2; // Adjust for smoother or coarser curve
-
-for (let x = startX; x <= endX; x += step) {
-  const z = normalDistribution(x, LTmean, LTstdDev);
-  LTprior.push(z);
-  labels.push(x.toFixed(0)); // Format x-axis labels to 0 decimal place
-}
-
-const AeT = JSON.parse(aet_kde);
-// Cap the y-axis just above the AeT/LT peaks; the sharp Max posterior is truncated and fades out at the top.
+// AeT/LT posteriors from the December 2026 test (documentation/december_2026_lactate_test.html).
+// ponytail: drop the small minor mode near 110 bpm; median lines use the full posterior summaries
+const AeT = december_2026.density['AeT Dec 2026'].filter(p => p.x >= 130);
+const LT = december_2026.density['LT Dec 2026'];
+// Cap the y-axis just above the AeT peak; the sharp LT and Max posteriors are truncated and fade out at the top.
 // Median of a density given as {x, y} points (trapezoid CDF, linear interpolation).
 function median(pts) {
   const c = [0];
@@ -34,8 +13,8 @@ function median(pts) {
   return pts[i - 1].x + (pts[i].x - pts[i - 1].x) * (half - c[i - 1]) / (c[i] - c[i - 1]);
 }
 const medians = [
-  [median(AeT), '#0000FF'],
-  [median(labels.map((x, i) => ({ x: +x, y: LTprior[i] }))), '#00AA00'],
+  [december_2026.summary['AeT Dec 2026'].median, '#0000FF'],
+  [december_2026.summary['LT Dec 2026'].median, '#00AA00'],
   [median(JSON.parse(max_kde)), '#E6C200'],
 ];
 // ponytail: inline plugin instead of chartjs-plugin-annotation for three lines
@@ -61,7 +40,14 @@ const medianLines = {
     ctx.restore();
   }
 };
-const yMax = 1.3 * Math.max(...AeT.map(p => p.y), ...LTprior);
+const yMax = 2.0 * Math.max(...AeT.map(p => p.y));
+function fadeLT({ chart: { ctx, chartArea } }) {
+  if (!chartArea) return '#00FF0099';
+  const g = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.top + 0.3 * chartArea.height);
+  g.addColorStop(0, '#00FF0000');
+  g.addColorStop(1, '#00FF0099');
+  return g;
+}
 // Canvas gradients run in one direction, so build the top and right-tail fades on an offscreen
 // canvas (CSS pixels; the chart's devicePixelRatio transform scales the pattern) and use it as a pattern.
 function fadeMax(context) {
@@ -92,7 +78,6 @@ const myChart = new Chart(ctx, {
   plugins: [medianLines],
   type: 'line', // Use a line chart for smooth curve
   data: {
-    labels: labels, // X-axis values
     datasets: [
       {
         label: 'AeT',
@@ -105,9 +90,9 @@ const myChart = new Chart(ctx, {
       },
       {
         label: 'LT',
-        data: LTprior, // Y-axis values (probabilities)
+        data: LT,
         borderColor: '#00000000',
-        backgroundColor: '#00FF0099',
+        backgroundColor: fadeLT,
         borderWidth: 1,
         fill: true, // fill the area under the curve
         tension: 0.4 // Adjust curve smoothness (0 for straight lines)
@@ -128,9 +113,9 @@ const myChart = new Chart(ctx, {
     maintainAspectRatio: true,
     plugins: {
       legend: {
-        labels: { // solid swatch for Max; its gradient is transparent where the legend samples it
+        labels: { // solid swatches for LT and Max; their gradients are transparent where the legend samples it
           generateLabels: c => Chart.defaults.plugins.legend.labels.generateLabels(c)
-            .map(l => l.text === 'Max' ? { ...l, fillStyle: '#FFFF0099' } : l)
+            .map(l => ({ ...l, fillStyle: { LT: '#00FF0099', Max: '#FFFF0099' }[l.text] ?? l.fillStyle }))
         }
       }
     },
@@ -141,8 +126,8 @@ const myChart = new Chart(ctx, {
     },
     scales: {
       x: {
-        min: 100,
-        max: 210,
+        min: 150,
+        max: 200,
         title: {
           display: true,
           text: 'Heart rate (bpm)'

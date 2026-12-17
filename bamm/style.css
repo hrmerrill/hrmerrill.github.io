@@ -67,6 +67,11 @@ body {
     letter-spacing: 0.5px;
 }
 
+.nav-brand:hover {
+    color: white;
+    text-decoration: none;
+}
+
 .nav-links {
     display: flex;
     gap: var(--spacing-md);
