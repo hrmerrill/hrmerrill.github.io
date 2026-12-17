@@ -34,12 +34,6 @@
       <strong>BAMM Documentation</strong>
       [IN PROGRESS.] A simpler blood lactate test.
     </h2>
-    <!-- <canvas id="lactateChart"></canvas>
-    <div id="image-section" class="image-section" style="position: relative">
-      <script src="../data/samples.js"></script>
-      <script src="../data/fitted.js"></script>
-      <script src="../scripts/blood_lactate_test.js"></script>
-    </div> -->
     <p>
       I showed this journal to a friend who suggested a simpler framework. There are two changepoints we care about:
       the lactate threshold, at which point the lactate in the blood begins accumulating over some baseline
@@ -52,6 +46,24 @@
       This is a well-established model with well-maintained software to fit it, e.g., the python package
       <a href="https://pypi.org/project/piecewise-regression/">piecewise-regression</a>.
     </p>
+    <p>
+      I combined my two lactate tests (22 Feb and 24 Mar 2025) and fit the two-changepoint model in a Bayesian way:
+      a continuous piecewise-linear curve with slopes that can only steepen (a N(122, 6) prior on the first breakpoint, taken from the AeT posterior on the blood lactate page; flat priors elsewhere; Gaussian noise), sampled
+      with MCMC. Each curve below is a draw from the posterior; the thick line is the posterior median.
+    </p>
+    <canvas id="lactateChart"></canvas>
+    <h3>First threshold</h3>
+    <p>
+      Three ways to define it: the first breakpoint, the heart rate at which the fitted curve exceeds 2 mmol/L (as in
+      the previous analysis), and the heart rate at which it exceeds my baseline, defined as the 95th percentile of a
+      normal distribution fitted to my lactate observations below 110 bpm.
+    </p>
+    <canvas id="aetChart"></canvas>
+    <h3>Second threshold (LT)</h3>
+    <p>The second breakpoint, and the heart rate at which the fitted curve exceeds 4 mmol/L.</p>
+    <canvas id="ltChart"></canvas>
+    <script src="../data/simpler_lactate.js"></script>
+    <script src="../scripts/simpler_lactate_test.js"></script>
     <p><a href="../index.html">Home</a> | <a href="another_data_point.html">Previous</a></p>
   </div>
 </body>
