@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<head>
+  <title>What is DFA-α1? - Bayesian Assessment of Metabolic Markers - Hunter Merrill</title>
+  <meta name="description" content="A training journal in which Hunter explains DFA-α1, a heart rate variability marker of
+    exercise intensity, calibrates it against his December 2026 lactate test, and shows how it drifts during long runs.">
+  <meta charset="UTF-8">
+  <meta name="robots" content="index, follow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://hrmerrill.github.io/bamm/documentation/dfa_a1.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500&display=swap"
+    rel="stylesheet">
+  <style>
+    .controls { display: flex; gap: .5em; align-items: center; margin: 1em 0 .5em; }
+    .controls button, .controls select { font: inherit; padding: .25em .8em; }
+    .step { color: #777; margin-left: auto; font-size: .9em; }
+    .cap { box-sizing: border-box; background: #f5f5f5; padding: .6em .9em; border-radius: 6px; margin: 0; }
+    .fig { width: 100%; height: auto; display: block; font: 13px Roboto, sans-serif; fill: #333; }
+    .fig .ax line, .fig .ax path { stroke: #999; }
+  </style>
+</head>
+
+<body>
+  <nav class="nav-panel">
+    <div class="nav-container">
+      <a href="../index.html" class="nav-brand">BAMM Journal</a>
+      <div class="nav-links">
+        <a href="../index.html">Home</a>
+        <a href="../index.html#journal">Journal</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2>
+      <strong>BAMM Documentation</strong>
+      DFA-α1: threshold testing without drawing blood.
+    </h2>
+    <p>
+      Lactate tests are expensive. At $60 for 25 strips, a single lactate step test <a href="december_2026_lactate_test.html">like mine</a> costs about $30 (before shipping, and ignoring the 
+      one-time cost of a $360 meter). They're also messy and invasive, using lancets multiple times to draw blood during a run. A promising alternative
+      is a metric called DFA-α1: short-term detrended fluctuation analysis of heart rate variability [1]. It summarizes how the time between heartbeats
+      fluctuates, and those fluctuations change with intensity. All that's needed to measure it is a chest strap heart rate monitor.
+    </p>
+
+    <h3>Motivation</h3>
+    <p>
+      The beat-to-beat intervals are determined by the heart's pacemaker, the sinoatrial node, as the vagal "brake" and the
+      sympathetic "accelerator" jointly adjust its firing [2]. Detrended fluctuation analysis [1] asks how the
+      size of the fluctuations grows with the time scale. Roughly speaking, easy efforts show α1 ~ 1.5, corresponding to
+      smooth Brownian motion. The highest intensity efforts produce α1 < 0.5, in which the intervals are anticorrelated:
+      a long beat tends to be followed by a short one. Why it falls is not settled. Candidates include tighter
+      coupling between the heart, locomotion and breathing as cadence and breathing rate rise [3], autonomic
+      co-activation [4], and a general reorganization of interacting control systems under high "organismic
+      demand" [5]. In general, it is suggested that α1 reflects overall metabolic and
+      ventilatory strain more than heart rate itself [6].
+    </p>
+    <p>
+      The literature suggests that α1=0.75 corresponds to AeT and α1=0.5 corresponds to LT. If true, we can track both these
+      thresholds on every run without taking any blood.
+      In 15 runners, α1 = 0.75 matched the first ventilatory threshold
+      well on average (152 vs 154 bpm) [7]. α1 = 0.5 was associated with the second, but individual agreement was
+      loose, roughly −24 to +16 bpm [8]. A study of 56 cyclists found unsatisfactory agreement for both [9]. I wonder if it
+      agrees with mine?
+    </p>
+    <p>
+      In this entry I'll test: <strong>is my α1 = 0.75 at my AeT</strong> and <strong>my α1 = 0.5 at my LT</strong>?
+    </p>
+
+    <h3>How it's computed</h3>
+    <p>
+      Before we get going, it helps to understand how this metric is computed so we have an idea of what it represents.
+      Below are some animations calculating α1 on some of my heart rate data. In the first one,
+      The window is two minutes of my own RR intervals from an easy run.
+    </p>
+    <div id="controls" class="controls">
+      <button id="play">▶ Play</button>
+      <button id="prev" title="previous step (←)">◀◀</button>
+      <button id="next" title="next step (→)">▶▶</button>
+      <button id="restart">Restart</button>
+      <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      <span id="step" class="step"></span>
+    </div>
+    <p id="cap" class="cap"></p>
+    <svg id="fig" class="fig" viewBox="0 0 1040 400"></svg>
+    <p>
+      For comparison, the below window is two minutes of a hard effort near the end of my lactate test and shows how different my heart beats are compared
+      to the easy run above.
+    </p>
+    <div id="controls2" class="controls">
+      <button id="play2">▶ Play</button>
+      <button id="prev2" title="previous step (←)">◀◀</button>
+      <button id="next2" title="next step (→)">▶▶</button>
+      <button id="restart2">Restart</button>
+      <select id="speed2"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      <span id="step2" class="step"></span>
+    </div>
+    <p id="cap2" class="cap"></p>
+    <svg id="fig2" class="fig" viewBox="0 0 1040 400"></svg>
+
+    <h3>α1 and the lactate test</h3>
+    <p>
+      I recorded RR intervals during the <a href="december_2026_lactate_test.html">December lactate
+      test</a>. The result is shown below:
+   </p>
+    <canvas id="lactateTestChart"></canvas>
+    <p>
+      A few things stand out:
+      <ul>
+        <li>α1 decreases with increasing effort.</li>
+        <li>α1 spikes during blood-draw breaks.</li>
+      </ul>
+    </p>
+    <p>
+      Now I compare α1 and lactate directly. I removed missed and extra beats, and computed α1 on 2-minute windows ending at each blood draw,
+      averaging the windows that end in the last minute of the stage (5-second steps). Windows with more than 2%
+      restored beats were dropped; the 7.0 mph stage had no clean window, so it is shown hollow using all
+      windows. The horizontal bars span the single windows ending in that last minute.
+      To find α1 at AeT I fit a line to log lactate against α1, treating α1 as measured with error
+      (wider bars count less), and solved for where it crosses my baseline lactate.
+    </p>
+    <canvas id="lactateA1Chart"></canvas>
+    <p>
+      The crossing sits at <strong>α1 = 0.94</strong> (95% credible interval 0.82–1.08), above 0.75 with 99.5%
+      posterior probability.
+    </p>
+    <p>
+      So for me, 0.75 lands past my lactate AeT and closer to the 2.7–3.3 mmol/L range. The 0.5 rule fares better:
+      the fitted line puts α1 = 0.5 at 4.6 mmol/L (95% band 3.1–6.7, which includes the 4 mmol/L LT).
+    </p>
+
+    <h3>α1 drifts</h3>
+    <p>
+      There is a problem: α1 drifts downward during long, fixed-pace runs. Below is a steady run on the treadmill, with α1 on
+      2-minute windows every 15 seconds (warm-up removed) and its 5-minute rolling median.
+    </p>
+    <canvas id="drift25354534905"></canvas>
+    <p>
+      At a constant 5.0 mph, α1 rose to about 1.4 in the first half hour and then fell to about 0.78 by the end,
+      while heart rate crept from 142 to 160 bpm.
+
+      And it's not just me: in a study, after a ramp to exhaustion, runners reached α1=0.75 about 12 bpm lower on a
+      second ramp, though VO<sub>2</sub> and heart rate at VT1 had not changed [10]. Furthermore, submaximal α1 in
+      cyclists stayed depressed after a maximal test [11]. <strong>Fatigue drives α1 down over time.</strong>
+      Given that both effort level and time were increasing as I conducted
+      my lactate test, we can't know how much of the decrease in α1 was due to effort or due to fatigue.
+    </p>
+    <p>
+      Another open question is whether my AeT drifts as well.
+    </p>
+    <p>
+      Good thing I have some lactate test strips left.
+    </p>
+
+    <h3>References</h3>
+    <ol>
+      <li>Peng et&nbsp;al. 1995, <i>Chaos</i> 5:82. <a href="https://doi.org/10.1063/1.166141">doi</a></li>
+      <li>Rogers &amp; Gronwald 2022, <i>Front Physiol</i> 13:879071. Fractal correlation properties of heart rate variability as a biomarker for intensity distribution and training prescription in endurance exercise: an update. <a href="https://doi.org/10.3389/fphys.2022.879071">doi</a></li>
+      <li>Casties et&nbsp;al. 2006, <i>Int J Sports Med</i>. Non-linear analyses of heart rate variability during heavy exercise and recovery in cyclists. <a href="https://doi.org/10.1055/s-2005-872968">doi</a></li>
+      <li>Tulppo et&nbsp;al. 2005, <i>Circulation</i>. Physiological background of the loss of fractal heart rate dynamics. <a href="https://doi.org/10.1161/CIRCULATIONAHA.104.523712">doi</a></li>
+      <li>Gronwald et&nbsp;al. 2020, <i>Front Physiol</i>. Fractal correlation properties of HRV: a new biomarker for intensity distribution in endurance exercise and training prescription? <a href="https://doi.org/10.3389/fphys.2020.550572">doi</a></li>
+      <li>Rogers 2020, <i>J Athl Enhancement</i>. A personalized low intensity exercise prescription based on an index of non-linear HRV: a case report. <a href="https://www.scitechnol.com/peer-review/a-personalized-low-intensity-exercise-prescription-based-on-an-index-of-nonlinear-heart-rate-variability-a-case-report-VnD6.php?article_id=10879">link</a></li>
+      <li>Rogers et&nbsp;al. 2021, <i>Front Physiol</i>. A new detection method defining the aerobic threshold for endurance exercise and training prescription based on fractal correlation properties of HRV. <a href="https://doi.org/10.3389/fphys.2020.596567">doi</a></li>
+      <li>Rogers et&nbsp;al. 2021, <i>J Funct Morphol Kinesiol</i>. Detection of the anaerobic threshold in endurance sports: validation of a new method using correlation properties of HRV. <a href="https://doi.org/10.3390/jfmk6020038">doi</a></li>
+      <li>Cassirame et&nbsp;al. 2025, <i>Eur J Appl Physiol</i>. Detrended fluctuation analysis to determine physiologic thresholds. <a href="https://doi.org/10.1007/s00421-024-05614-z">doi</a></li>
+      <li>Van Hooren et&nbsp;al. 2023, <i>J Sports Sci</i> 43:125. Correlation properties of heart rate variability to assess the first ventilatory threshold and fatigue in runners. <a href="https://doi.org/10.1080/02640414.2023.2277034">doi</a></li>
+      <li>Rayo Martín, Gronwald &amp; Düking 2026, <i>Eur J Appl Physiol</i> 126:5461. Kinetics of submaximal DFA α1 prior and post maximal efforts in trained and highly trained male and female cyclists. <a href="https://doi.org/10.1007/s00421-026-06267-w">doi</a></li>
+      <li>Hautala et&nbsp;al. 2003, <i>Clin Physiol Funct Imaging</i>. Short-term correlation properties of R-R interval dynamics at different exercise intensity levels. <a href="https://doi.org/10.1046/j.1475-097X.2003.00499.x">doi</a></li>
+      <li>Tulppo et&nbsp;al. 2001, <i>Am J Physiol Heart Circ Physiol</i>. Effects of exercise and passive head-up tilt on fractal and complexity properties of heart rate dynamics. <a href="https://doi.org/10.1152/ajpheart.2001.280.3.H1081">doi</a></li>
+</ol>
+    <script src="../data/dfa_a1.js"></script>
+    <script src="../scripts/dfa_a1.js"></script>
+    <p><a href="../index.html">Home</a> | <a href="max_heart_rate.html">Previous</a></p>
+  </div>
+</body>
+
+</html>
