@@ -27,10 +27,15 @@ const refLabels = {
     ctx.save();
     ctx.font = "12px Roboto";
     ctx.fillStyle = "#555";
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 4;
+    ctx.textAlign = "right";  // right edge is clear of data: the curve is well above 4 mmol/L there
     // baseline sits just under 2 mmol/L, so its label goes below its line
     for (const [v, text, below] of [[D.levels.baseline, `baseline (${D.levels.baseline.toFixed(2)} mmol/L)`, true], [2, "2 mmol/L"], [4, "4 mmol/L"]]) {
       ctx.textBaseline = below ? "top" : "bottom";
-      ctx.fillText(text, chartArea.left + 4, y.getPixelForValue(v) + (below ? 2 : -2));
+      const py = y.getPixelForValue(v) + (below ? 2 : -2);
+      ctx.strokeText(text, chartArea.right - 4, py);
+      ctx.fillText(text, chartArea.right - 4, py);
     }
     ctx.restore();
   },
@@ -52,15 +57,20 @@ new Chart(document.getElementById("lactateChart"), {
 const peakLabels = {
   id: "peakLabels",
   afterDatasetsDraw(chart) {
-    const { ctx, scales: { x, y } } = chart;
+    const { ctx, chartArea, scales: { x, y } } = chart;
     ctx.save();
     ctx.font = "12px Roboto";
     ctx.textBaseline = "bottom";
+    ctx.textAlign = "left";
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 4;
     ctx.fillStyle = "#333";
     chart.data.datasets.forEach(ds => {
       const peak = ds.data.reduce((a, b) => (b.y > a.y ? b : a));
-      ctx.textAlign = ds.align;
-      ctx.fillText(ds.note, x.getPixelForValue(peak.x), y.getPixelForValue(peak.y) - 4);
+      const w = ctx.measureText(ds.note).width, py = y.getPixelForValue(peak.y) - 4;
+      const px = Math.min(Math.max(x.getPixelForValue(peak.x) - w * { left: 0, center: .5, right: 1 }[ds.align], chartArea.left), chartArea.right - w);  // keep labels inside the plot on narrow screens
+      ctx.strokeText(ds.note, px, py);  // white halo keeps labels legible over other densities
+      ctx.fillText(ds.note, px, py);
     });
     ctx.restore();
   },
@@ -80,7 +90,7 @@ function densityChart(id, series) {
       }),
     },
     options: {
-      scales: { x: xAxis(100, 190), y: { display: false, grace: "10%" } },
+      scales: { x: xAxis(100, 150), y: { display: false, grace: "10%" } },
     },
   });
 }
@@ -122,7 +132,7 @@ function forestChart(id, threshold, [janColor, febColor], xRange) {
     options: {
       indexAxis: "y",
       scales: { x: xAxis(...xRange), y: {
-        ticks: { callback: i => rows[i].split(" · ") },
+        ticks: { callback: i => rows[i].split(" · "), autoSkip: false },
         afterFit: s => { s.width += 8; },  // ponytail: axis is measured before Roboto loads; pad instead of waiting on document.fonts
       } },
       plugins: {

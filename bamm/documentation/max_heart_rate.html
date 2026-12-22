@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="../scripts/chart_size.js"></script>
 
 <head>
   <title>Maximum Heart Rate - Bayesian Assessment of Metabolic Markers - Hunter Merrill</title>
@@ -60,7 +61,7 @@
       [&minus;1.5, &minus;0.05] prior on <em>&xi;</em> and a uniform [max, max&nbsp;+&nbsp;15] prior on HRmax, use the top <em>k</em>&nbsp;=&nbsp;15 peaks,
       and compute the posterior on a grid. Peaks are recorded as whole beats per minute, so I add uniform
       &plusmn;0.5 bpm noise to them (dequantization) before fitting.</p>
-    <canvas id="maxChart"></canvas>
+    <canvas id="maxChart" data-min-ratio="1.5"></canvas>
     <div id="image-section" class="image-section" style="position: relative">
       <script src="../data/max_hr.js"></script>
       <script>
@@ -106,9 +107,9 @@
             ctx.fillStyle = '#333';
             ctx.textBaseline = 'middle';
             ctx.textAlign = 'left';
-            ctx.fillText('\u2190 few runs: too little data', x.getPixelForValue(1.5), y.getPixelForValue(198.5));
+            ctx.fillText('\u2190 few runs: too little data', x.getPixelForValue(1.5), y.getPixelForValue(199.3));
             ctx.textAlign = 'right';
-            ctx.fillText('more runs: easier efforts creep in \u2192', x.getPixelForValue(29.5), y.getPixelForValue(198.5));
+            ctx.fillText('more runs: easier efforts creep in \u2192', x.getPixelForValue(29.5), y.getPixelForValue(197.7));
             ctx.fillText('highest recorded (191)', chartArea.right - 4, y.getPixelForValue(190.6));
             const k = x.getPixelForValue(15);
             ctx.setLineDash([3, 3]);

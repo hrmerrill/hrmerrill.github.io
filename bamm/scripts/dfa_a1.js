@@ -33,7 +33,10 @@ const ALPHA = LX.reduce((s, x, i) => s + (x - mx) * (LY[i] - my), 0) / LX.reduce
 const HY = integ(HARD), HLY = SCALES.map(n => Math.log(dfa(n, HY).F)), hmy = HLY.reduce((a, b) => a + b) / HLY.length;
 const HALPHA = LX.reduce((s, x, k) => s + (x - mx) * (HLY[k] - hmy), 0) / LX.reduce((s, x) => s + (x - mx) ** 2, 0);
 // ---- drawing helpers
-const T = {x0: 80, x1: 600, y0: 60, y1: 340}, B = {x0: 700, x1: 960, y0: 60, y1: 340};
+// ponytail: layout picked once at load; resizing across 600px needs a reload
+const NARROW = matchMedia('(max-width: 600px)').matches;
+const T = {x0: 80, x1: 600, y0: 60, y1: 340}, B = NARROW ? {x0: 80, x1: 600, y0: 420, y1: 700} : {x0: 700, x1: 960, y0: 60, y1: 340};
+if (NARROW) for (const id of ['fig', 'fig2']) document.getElementById(id).setAttribute('viewBox', '0 0 640 760');
 const lin = (d0, d1, r0, r1) => v => r0 + (v - d0) * (r1 - r0) / (d1 - d0);
 const clamp = v => Math.max(0, Math.min(1, v));
 const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
@@ -326,12 +329,12 @@ for (const [aid, r] of Object.entries(A.drift)) {
   const r = A.test, xy = (xs, ys) => xs.map((x, i) => pt(x, ys[i]));
   const draws = S.end.map((e, i) => pt(e - 1, S.a1[i]));  // window centres, 1 min before each blood draw
   new Chart(document.getElementById("lactateTestChart"), {
-    plugins: [warmup(r.sched), labels([[0, 0.75, "0.75"], [0, 0.5, "0.5"], ...draws.map((p, i) => [p.x, p.y, `${S.mph[i]}`])])],
+    plugins: [warmup(r.sched), labels([[0, 0.75, "0.75"], [0, 0.5, "0.5"]])],
     data: {
       datasets: [
         { type: "scatter", data: xy(r.t, r.a1), backgroundColor: "#0072B240", radius: 2, label: "α1 (2-min windows)" },
         { type: "scatter", data: draws, radius: 5, borderWidth: 2, borderColor: "#0072B2",
-          backgroundColor: S.dirty.map(d => (d ? "#fff" : "#0072B2")), label: "α1 at each blood draw (mph)" },
+          backgroundColor: S.dirty.map(d => (d ? "#fff" : "#0072B2")), label: "α1 at each blood draw" },
         { type: "line", data: xy(r.hr_t, r.hr), borderColor: "#D55E00", borderWidth: 1.5, radius: 0, yAxisID: "hr", label: "Heart rate" },
         seg(pt(0, 0.75), pt(r.end, 0.75), "#00000050", [10, 5]),
         seg(pt(0, 0.5), pt(r.end, 0.5), "#00000050", [10, 5]),
@@ -339,7 +342,7 @@ for (const [aid, r] of Object.entries(A.drift)) {
     },
     options: {
       scales: {
-        x: { type: "linear", min: 0, max: Math.ceil(r.end), title: { display: true, text: "Time since running started (min, breaks included)" } },
+        x: { type: "linear", min: 0, max: Math.ceil(r.end), title: { display: true, text: "Time since running started (min)" } },
         y: { min: 0.3, max: 1.6, title: { display: true, text: "DFA-α1" } },
         hr: { position: "right", min: 60, max: 190, grid: { drawOnChartArea: false }, title: { display: true, text: "Heart rate (bpm)" } },
       },

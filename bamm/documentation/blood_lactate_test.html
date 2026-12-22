@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="../scripts/chart_size.js"></script>
 
 <head>
   <title>Blood Lactate Test - Bayesian Assessment of Metabolic Markers - Hunter Merrill</title>
@@ -34,7 +35,7 @@
       <strong>BAMM Documentation</strong>
       Blood lactate testing.
     </h2>
-    <canvas id="lactateChart"></canvas>
+    <canvas id="lactateChart" data-min-ratio="1.5"></canvas>
     <div id="image-section" class="image-section" style="position: relative">
       <script src="../data/samples.js"></script>
       <script src="../data/fitted.js"></script>

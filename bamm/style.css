@@ -134,10 +134,15 @@ p {
 }
 
 .image-section {
-    margin: var(--spacing-xl) 0;
+    margin: var(--spacing-md) 0;
     background: var(--surface-color);
     border-radius: 8px;
     overflow: hidden;
+}
+
+img {
+    max-width: 100%;
+    object-fit: contain;
 }
 
 canvas {

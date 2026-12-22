@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="../scripts/chart_size.js"></script>
 
 <head>
   <title>Documentation - Bayesian Assessment of Metabolic Markers - Hunter Merrill</title>
@@ -54,7 +55,7 @@
       chances of my AeT being at or above 140 at about 5%. A normal distribution with mean 130 bpm and standard
       deviation
       of 5 bpm describes this estimate nicely:</p>
-    <canvas id="aetChart"></canvas>
+    <canvas id="aetChart" data-min-ratio="1.5"></canvas>
     <div id="image-section" class="image-section" style="position: relative"></div>
     <p>This is a conservative estimate, and exercising with my heart rate at 120 bpm would have a 95% chance of being
       below my true, unknown AeT.</p>
@@ -93,7 +94,7 @@
       same conditioning will not result in an AeT measurement spread of much more than 20 bpm), we get a normal
       posterior
       distribution for my average AeT with mean of 139 and standard deviation of 3.52:</p>
-    <canvas id="aetChartupdated"></canvas>
+    <canvas id="aetChartupdated" data-min-ratio="1.5"></canvas>
     <div id="image-section" class="image-section" style="position: relative"></div>
     <p>Notice that collecting a single data point (and even assuming that data point has the same uncertainty as the
       prior) has not only shifted the distribution, but has also made it more precise (narrower). As more data points

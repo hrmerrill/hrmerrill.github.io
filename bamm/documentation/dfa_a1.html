@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="../scripts/chart_size.js"></script>
 
 <head>
   <title>What is DFA-α1? - Bayesian Assessment of Metabolic Markers - Hunter Merrill</title>
@@ -17,12 +18,13 @@
     href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500&display=swap"
     rel="stylesheet">
   <style>
-    .controls { display: flex; gap: .5em; align-items: center; margin: 1em 0 .5em; }
+    .controls { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; margin: 1em 0 .5em; }
     .controls button, .controls select { font: inherit; padding: .25em .8em; }
     .step { color: #777; margin-left: auto; font-size: .9em; }
     .cap { box-sizing: border-box; background: #f5f5f5; padding: .6em .9em; border-radius: 6px; margin: 0; }
     .fig { width: 100%; height: auto; display: block; font: 13px Roboto, sans-serif; fill: #333; }
     .fig .ax line, .fig .ax path { stroke: #999; }
+    @media (max-width: 600px) { .fig { font-size: 16px; } }
   </style>
 </head>
 
