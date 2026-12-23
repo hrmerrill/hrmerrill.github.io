@@ -85,7 +85,8 @@ function densityChart(id, series) {
         const s = D.summary[key];
         return {
           label, align, note: `${s.median.toFixed(0)} (90% CI ${s.lo.toFixed(0)}–${s.hi.toFixed(0)})`,
-          data: D.density[key], backgroundColor: color, borderWidth: 0, fill: true, radius: 0, tension: 0.4,
+          data: D.density[key].filter(p => p.y > 1e-6), // near-zero tails lie on the fill baseline and break GPU fills (Android Chrome)
+          backgroundColor: color, borderWidth: 0, fill: true, radius: 0, tension: 0.4,
         };
       }),
     },
