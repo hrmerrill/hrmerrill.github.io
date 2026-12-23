@@ -40,10 +40,10 @@
       increase my running volume, and keep most workouts to a low intensity.
     </p>
     <p>
-      Based on <a href="simpler_lactate_test.html">this comparison of methods</a>, I'm using the Gaussian process model for this test,
+      Based on <a href="simpler_lactate_test.html">this comparison of methods</a> and <a href="model_selection.html">this comparison of models</a>,
+      I'm using the exponential model for this test,
       with AeT being the point at which lactate exceeds my baseline (the 95th percentile of a normal distribution fitted to
-      readings below 110 bpm, pooled across all of my tests) and LT where it exceeds 4 mmol/L. This time I've modified
-      the GP to enforce monotonicity to prevent wiggles that cross a threshold multiple times, which would cause multimodal threshold posteriors.
+      readings below 110 bpm, pooled across all of my tests) and LT where it exceeds 4 mmol/L.
     </p>
     <canvas id="lactateChart"></canvas>
     <h3>It worked!</h3>
@@ -51,10 +51,10 @@
       This is an incredibly rewarding visualization.
     </p>
     <canvas id="thresholdChart"></canvas>
-    <p>My AeT has increased dramatically. Even my LT has increased (99.8% posterior probability that my new LT is larger than my old LT).</p>
+    <p>My AeT has increased dramatically. Even my LT has increased (99.95% posterior probability that my new LT is larger than my old LT).</p>
     <script src="../data/december_2026.js"></script>
     <script src="../scripts/december_2026_lactate_test.js"></script>
-    <p><a href="../index.html">Home</a> | <a href="simpler_lactate_test.html">Previous</a> | <a href="max_heart_rate.html">Next</a></p>
+    <p><a href="../index.html">Home</a> | <a href="model_selection.html">Previous</a> | <a href="max_heart_rate.html">Next</a></p>
   </div>
 </body>
 

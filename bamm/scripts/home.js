@@ -1,8 +1,7 @@
 const ctx = document.getElementById('myChart').getContext('2d');
 
 // AeT/LT posteriors from the December 2026 test (documentation/december_2026_lactate_test.html).
-// ponytail: drop the small minor mode near 110 bpm; median lines use the full posterior summaries
-const AeT = december_2026.density['AeT Dec 2026'].filter(p => p.x >= 130);
+const AeT = december_2026.density['AeT Dec 2026'];
 const LT = december_2026.density['LT Dec 2026'];
 // Cap the y-axis just above the AeT peak; the sharp LT and Max posteriors are truncated and fade out at the top.
 // Median of a density given as {x, y} points (trapezoid CDF, linear interpolation).

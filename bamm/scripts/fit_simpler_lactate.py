@@ -64,9 +64,11 @@ def first_crossing(curves, level):
     return GRID[above.argmax(axis=1)][ok], ok.mean()
 
 
-def density(v):
-    g = np.arange(100.0, 200.5, 1.0)
-    return [{"x": float(a), "y": float(b)} for a, b in zip(g, gaussian_kde(v)(g))]
+def density(v, step=1.0):
+    g = np.arange(100.0, 200.0 + step / 2, step)
+    d = gaussian_kde(v)(g)
+    keep = d > 1e-6 * d.max() if step < 1 else np.ones(len(g), bool)  # fine grids: drop flat tails to keep files small
+    return [{"x": round(float(a), 2), "y": float(b)} for a, b in zip(g[keep], d[keep])]
 
 
 def summ(v):

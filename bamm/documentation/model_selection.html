@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="../scripts/chart_size.js"></script>
+
+<head>
+  <title>Model Selection - Bayesian Assessment of Metabolic Markers - Hunter Merrill</title>
+  <meta name="description" content="A training journal in which Hunter compares a Gaussian process, a monotone Gaussian
+    process, and an exponential curve for blood lactate data using Bayesian model selection.">
+  <meta charset="UTF-8">
+  <meta name="robots" content="index, follow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://hrmerrill.github.io/bamm/documentation/model_selection.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <nav class="nav-panel">
+    <div class="nav-container">
+      <a href="../index.html" class="nav-brand">BAMM Journal</a>
+      <div class="nav-links">
+        <a href="../index.html">Home</a>
+        <a href="../index.html#journal">Journal</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2>
+      <strong>BAMM Documentation</strong>
+      Bayesian model selection for lactate curves.
+    </h2>
+    <p>
+      Having chosen a threshold in the <a href="simpler_lactate_test.html">previous entry</a>,
+      the remaining question is which curve to fit to lactate vs. heart rate. Here I compare three candidates on both
+      January 2025 and Feb/March 2025 sets of tests.
+    </p>
+
+    <h3>Models</h3>
+    <p>
+      All three models assume each lactate reading is the true curve at that heart rate plus Gaussian noise,
+      y<sub>i</sub> ~ Normal(&mu;(HR<sub>i</sub>), &sigma;), with &sigma; ~ HalfNormal(1). They differ only in &mu;.
+    </p>
+    <h4>Gaussian process</h4>
+    <p>
+      The same as previously defined. &mu; is a Gaussian process with a constant mean c ~ Normal(1, 1) and a squared-exponential kernel with amplitude
+      &eta; ~ HalfNormal(2) and length scale &ell; ~ InverseGamma(5, 100). It is the most flexible of the
+      three: it can bend wherever the data ask it to.
+    </p>
+    <h4>Monotone Gaussian process</h4>
+    <p>
+      The GP can do un-physiological things, like alternate increasing or decreasing lactate over each step. We can apply a constraint
+      to force it to only increase. This is the same GP as above, but with each posterior draw of the curve projected onto the nearest non-decreasing curve
+      (isotonic regression; Lin &amp; Dunson, 2014). This also rules out wiggles that cross my lactate threshold more than once.
+    </p>
+    <h4>Exponential</h4>
+    <p>
+      &mu;(HR) = a + exp(k &middot; (HR &minus; h)): a flat baseline a ~ Normal<sub>+</sub>(1, 1) plus a term that grows
+      exponentially with heart rate at rate k ~ HalfNormal(0.2), reaching 1 mmol/L above baseline at h ~ Normal(160, 20).
+      Three parameters, and monotone by construction. This form is common in the literature, and my data visually appears
+      to follow a simple exponential curve anyway, so we'll try it.
+    </p>
+
+    <h3>Metrics</h3>
+    <p>
+      All fits use NUTS in <a href="https://www.pymc.io/">PyMC</a> (4 chains &times; 2,000 draws) and each metric is computed
+      from the full posterior:
+    </p>
+    <ul>
+      <li><strong>In-sample root mean squared error (RMSE).</strong> For each posterior draw of the curve, the root mean squared error against the
+        observed readings. This gives a posterior distribution of RMSE. We interpret this as "how well does the model fit the data." It rewards
+        flexibility.</li>
+      <li><strong>Leave-one-out (LOO) RMSE.</strong> The RMSE of each lactate observation against the posterior mean curve fitted
+        <em>without</em> that observation. This is estimated with Pareto-smoothed importance sampling (PSIS-LOO, via
+        <a href="https://python.arviz.org/">ArviZ</a>), and readings where PSIS is unreliable (Pareto k &gt; 0.7) are
+        refit with the observation held out.</li>
+      <li><strong>ELPD-LOO: expected log predictive density on held-out observations.</strong> This is effectively a generalization
+        of LOO RMSE.
+        Unlike RMSE, it also scores the predicted uncertainty. Higher is better. I'll show each model's difference from the
+        best model on each test, with the standard error of that difference.</li>
+    </ul>
+
+    <h3>Results</h3>
+    <h4>In-sample RMSE</h4>
+    <canvas id="inRmseChart"></canvas>
+    <p>
+      In-sample, the models are close: 0.48 (exponential) vs. 0.54&ndash;0.55 mmol/L (GPs) on January, and
+      0.38&ndash;0.39 for all three on Feb/March. No meaningful differences in uncertainty across models within tests
+      (though again we see the January test is much more uncertain). All models fit the data well.
+    </p>
+    <h4>Out-of-sample RMSE</h4>
+    <canvas id="looRmseChart"></canvas>
+    <p>
+      Out of sample, the exponential has the lowest error on both tests: 0.44 vs. 0.60&ndash;0.61 mmol/L (January),
+      and 0.40 vs. 0.71&ndash;0.72 (Feb/March). The GPs' error roughly doubles between in-sample and out-of-sample on
+      Feb/March; the exponential's barely changes.
+      Monotonicity makes almost no difference to RMSE. Looks like the GPs are too flexible.
+    </p>
+    <h4>ELPD-LOO</h4>
+    <canvas id="elpdChart"></canvas>
+    <p>
+      The exponential has the highest ELPD-LOO on both tests, so we'll use it as the baseline for comparison. The GP trails by 4.5 &plusmn; 2.5 (January) and
+      6.1 &plusmn; 4.0 (Feb/March); the monotone GP sits between them, at 3.5 &plusmn; 2.4 and 4.2 &plusmn; 4.0. 
+      This is relatively weak evidence, but it's good enough for me to just use an exponential model.
+    </p>
+
+    <h3>Conclusion</h3>
+    <p>On my data, across tests, the exponential model seems preferable. It fits equally well to the data as the more flexible models,
+      and it generalizes better. It also seems to have less uncertainty, although that's partly explained by the fact that it just
+      has fewer parameters and is shape is constrained to, well, an exponentially increasing curve.
+    </p>
+    <script src="../data/model_selection.js"></script>
+    <script src="../scripts/model_selection.js"></script>
+    <p><a href="../index.html">Home</a> | <a href="simpler_lactate_test.html">Previous</a> | <a href="december_2026_lactate_test.html">Next</a></p>
+  </div>
+</body>
+
+</html>

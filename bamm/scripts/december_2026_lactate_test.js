@@ -98,7 +98,7 @@ new Chart(document.getElementById("thresholdChart"), {
     }),
   },
   options: {
-    scales: { x: xAxis(100, 190), y: { display: false, min: 0, max: yMax } },
+    scales: { x: xAxis(125, 175), y: { display: false, min: 0, max: yMax } },
     plugins: {
       legend: {
         labels: { // solid swatches; the faded gradients are transparent where the legend samples them
