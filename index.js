@@ -124,12 +124,30 @@ document.querySelectorAll('.tl-card, .skill-card, .info-card, .edu-entry').forEa
   fadeObserver.observe(el);
 });
 
+// Fade layers make Chrome emit card text after all headings in the PDF, scrambling ATS parsing.
+// Title doubles as Chrome's default PDF filename.
+const pageTitle = document.title;
+window.addEventListener('beforeprint', () => {
+  document.querySelectorAll('.fade-target').forEach(el => el.classList.remove('fade-target'));
+  document.title = 'Hunter_Merrill_Resume';
+});
+window.addEventListener('afterprint', () => { document.title = pageTitle; });
+
 // ===== Apply ?role= query param on load & show recruiter tip =====
 document.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(window.location.search);
   const initialRole = params.get('role');
   if (initialRole && roleConfig[initialRole]) {
     setRole(initialRole);
+  }
+
+  // ?edit → edit text in place for a one-off tailored PDF (⌘P); changes vanish on reload
+  if (params.has('edit')) {
+    document.designMode = 'on';
+    document.querySelectorAll('.entry-body-wrap').forEach(w => w.classList.add('open'));
+    // Phone stays out of the public repo; type it in before printing (highlight doesn't print)
+    document.querySelector('.hero-links').insertAdjacentHTML('beforeend',
+      '<span class="hero-link" id="phone" style="background:#ff0;color:#000">(000) 000-0000</span>');
   }
 
   // Gracefully show recruiter tip after page loading animation finishes
