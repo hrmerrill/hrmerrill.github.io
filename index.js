@@ -129,7 +129,7 @@ document.querySelectorAll('.tl-card, .skill-card, .info-card, .edu-entry').forEa
 const pageTitle = document.title;
 window.addEventListener('beforeprint', () => {
   document.querySelectorAll('.fade-target').forEach(el => el.classList.remove('fade-target'));
-  document.title = 'Hunter_Merrill_Resume';
+  if (!pageTitle.startsWith('Hunter_Merrill_Resume')) document.title = 'Hunter_Merrill_Resume';
 });
 window.addEventListener('afterprint', () => { document.title = pageTitle; });
 

@@ -1236,10 +1236,13 @@ li[data-roles] {
   }
 
   .hero-links {
-    gap: 0 6pt;
+    gap: 0 3pt;
     margin: 6pt 0 0;
     justify-content: center;
     align-items: baseline;
+    /* ponytail: one line, ~497pt wide at 10pt; fits 0.75in side margins (504pt). Adding an item needs a 2-line layout. */
+    flex-wrap: nowrap;
+    white-space: nowrap;
   }
 
   .hero-link {
@@ -1257,7 +1260,7 @@ li[data-roles] {
   #phone::before {
     content: "·";
     display: inline-block;
-    margin-right: 6pt;
+    margin-right: 3pt;
     color: #000;
   }
 
